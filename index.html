@@ -403,8 +403,8 @@ const grp=t=>t==="Preprint"?"Working paper":t;
 const isFa=p=>/Economic Research and Perspectives|Fiscal and Economic Policies|Transformation Management|Iranian Journal of Economic Research|Journal of Economic Research|Economic Growth and Development Research|Economics Research|Economic Studies and Policies|Economic Essays|Majlis|Economic Strategy|Political Theory Research|Rahbord|Book series|Ph\.D\. dissertation/.test(p[4]);
 const inCat=(p,c)=>c==="all"||(c==="fa"?isFa(p):grp(p[0])===c);
 const showPubs=c=>{
-  pf.innerHTML=pcats.map(([k,l])=>`<button role="tab" id="p-${k.replace(/ /g,'-')}" aria-selected="${k===c}" data-k="${k}">${l} (${pubs.filter(p=>inCat(p,k)).length})</button>`).join("");
-  pl.innerHTML=pubs.filter(p=>inCat(p,c)).sort((a,b)=>isFa(a)-isFa(b)).map(p=>{const [t,y,ti,au,ve]=p;return `<li><span class="py">${y}</span><div><h3>${ti}</h3><div class="au">${au.replace("R. Zamani","<b>R. Zamani</b>")}</div><div class="ve">${ve}<span class="pt">${t}</span>${isFa(p)?'<span class="pt">In Persian</span>':""}</div></div></li>`}).join("");
+  pf.style.display="none";pf.innerHTML=pcats.map(([k,l])=>`<button role="tab" id="p-${k.replace(/ /g,'-')}" aria-selected="${k===c}" data-k="${k}">${l} (${pubs.filter(p=>inCat(p,k)).length})</button>`).join("");
+  pl.innerHTML=pubs.filter(p=>inCat(p,c)).sort((a,b)=>(+b[1])-(+a[1])).map(p=>{const [t,y,ti,au,ve]=p;return `<li><span class="py">${y}</span><div><h3>${ti}</h3><div class="au">${au.replace("R. Zamani","<b>R. Zamani</b>")}</div><div class="ve">${ve} ${isFa(p)?'<span class="pt">In Persian</span>':""}</div></div></li>`}).join("");
 };
 pf.addEventListener("click",ev=>{const bt=ev.target.closest("button");if(bt)showPubs(bt.dataset.k)});
 showPubs("all");
