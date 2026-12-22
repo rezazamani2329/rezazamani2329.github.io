@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strategy Research — Reza Zamani</title>
+<meta name="description" content="Research design for two complementary market-neutral equity trading systems: intraday statistical arbitrage and minutes-to-hours order-flow trading.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1211;--bg2:#101a18;--card:#13201d;--line:#22332f;--ink:#e9f1ee;--mute:#9db1ab;--acc:#7fe0c4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3{font-family:"Inter Tight",sans-serif;line-height:1.15;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(5vw,16px)}
+nav{border-bottom:1px solid var(--line);padding:14px 0}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.logo{font-weight:800;font-family:"Inter Tight",sans-serif;color:var(--ink)}
+header{padding:clamp(40px,7vw,80px) 0 24px}
+h1{font-size:clamp(34px,5.5vw,56px);font-weight:800}
+.k{color:var(--acc);font-weight:600;font-size:14px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:12px}
+.lead{font-size:19px;color:var(--ink);max-width:68ch;margin-top:18px}
+section{padding:28px 0;border-top:1px solid var(--line)}
+h2{font-size:26px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{font-size:19px;margin-bottom:8px}
+.card p,.card li{color:var(--ink);font-size:15px}
+ul{padding-left:20px;margin:8px 0 0}
+li{margin-bottom:6px}
+.mute{color:var(--mute)}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--bg2);color:var(--acc);font-weight:600}
+.note{color:var(--mute);font-size:14px;margin-top:14px}
+footer{padding:36px 0 56px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="logo" href="../">REZA ZAMANI</a><a href="../#strategy-research">← Back to site</a></div></nav>
+
+<header><div class="wrap">
+  <div class="k">Strategy Research · Research design</div>
+  <h1>Two complementary market-neutral equity trading systems</h1>
+  <p class="lead">A research design for an intraday statistical-arbitrage system and a minutes-to-hours order-flow system that share one data, risk, cost and execution layer. The focus is on what usually decides whether such strategies work in practice: transaction costs, capacity, overnight risk and honest out-of-sample validation.</p>
+</div></header>
+
+<section><div class="wrap">
+  <h2>The core idea</h2>
+  <p>Large intraday price moves come in two kinds. A move on <b>light, non-persistent order flow</b> is often temporary liquidity pressure and tends to reverse. A move on <b>heavy, persistent flow</b> or news more often carries information and tends to continue. A shared flow classifier, trained on later factor-adjusted returns, decides whether a move belongs to the reversal system, the continuation system, or neither — turning a potential conflict between the two systems into a source of diversification that can be tested.</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>The two systems</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>System A — Intraday statistical arbitrage</h3>
+      <ul>
+        <li>300–500 liquid U.S. stocks; decisions every 5–15 minutes; flat by the close.</li>
+        <li>Factor-adjusted residual reversal, traded only when the estimated mean-reversion half-life fits the remaining session.</li>
+        <li>Conditional lead–lag from sector ETFs and peers; liquidity shocks; near-close auction information.</li>
+        <li>Dollar-, beta- and sector-neutral, with sizes scaled to intraday risk and de-risking on trend days and crowding.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>System B — Minutes to hours, order flow</h3>
+      <ul>
+        <li>100–200 of the most liquid stocks and ETFs; holds of 5 minutes to about 4 hours.</li>
+        <li>Persistent signed volume and order-flow imbalance over 5–60 minutes; cross-asset flow from market and sector ETFs; flow-confirmed momentum.</li>
+        <li>Regularized regression baseline, with gradient-boosted trees only if they add out-of-sample net value.</li>
+        <li>Trades only when the forecast beats round-trip cost plus a buffer; a small residual can be unwound in extended-hours sessions.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Why costs decide everything</h2>
+  <p>Daily turnover follows from gross exposure and holding time: <b>turnover ≈ 2 × gross × (390 ÷ average holding minutes)</b>. The fewer trades a strategy makes, the larger the edge each trade needs; the more it trades, the more costs dominate.</p>
+  <table>
+    <tr><th>Daily turnover (A / B)</th><th>Low 1× / 2×</th><th>Moderate 2× / 4×</th><th>Extreme 13× / 26×</th></tr>
+    <tr><td>Gross edge needed per round trip</td><td>≈15.7 / 13.1 bp</td><td>≈9.3 / 8.6 bp</td><td>≈4.0 / 4.7 bp</td></tr>
+  </table>
+  <p class="note">Illustrative design arithmetic at 1.5 / 2.0 bp one-way costs, before borrow and financing — not backtest results. Every strategy is tested at 1× and 2× costs, both on a fixed trade list and with entry thresholds re-optimized for higher costs.</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Validation and risk</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Backtesting discipline</h3>
+      <ul>
+        <li>Point-in-time universe, corporate actions, borrow and session calendars.</li>
+        <li>Chronological walk-forward with purged and embargoed labels; one untouched holdout.</li>
+        <li>Event-driven fills with latency, partial fills and conservative queue assumptions.</li>
+        <li>Every trial logged; probability of backtest overfitting and deflated Sharpe ratio reported.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Risk controls</h3>
+      <ul>
+        <li>Net dollar and beta near zero; sector and single-name caps; borrow and participation limits.</li>
+        <li>Forecast-volatility ceiling, sleeve and portfolio daily loss limits, drawdown reviews, kill switch.</li>
+        <li>No intentional overnight risk; any residual capped, kept neutral and unwound with limit orders.</li>
+        <li>Pre-agreed go/no-go gates; stopping a system that fails them is a valid outcome.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Methods and references</h2>
+  <p class="mute">Residual statistical arbitrage (Avellaneda &amp; Lee, 2010) · order-flow imbalance and price impact (Cont, Kukanov &amp; Stoikov, 2014) · market intraday momentum (Gao, Han, Li &amp; Zhou, 2018) · optimal execution (Almgren &amp; Chriss) · backtest overfitting and the deflated Sharpe ratio (Bailey, López de Prado et al.).</p>
+  <p class="note">This page summarizes a research design. It contains no backtest or live trading results.</p>
+</div></section>
+
+<footer><div class="wrap">© Reza Zamani · <a href="../">rezazamani2329.github.io</a> · <a href="https://www.linkedin.com/in/reza-zamani-">LinkedIn</a> · <a href="https://github.com/rezazamani2329">GitHub</a></div></footer>
+</body>
+</html>
